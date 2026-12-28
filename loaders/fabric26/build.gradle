@@ -2,10 +2,10 @@ plugins {
     // 26.1+ ships unobfuscated: non-remapping Loom
     id 'net.fabricmc.fabric-loom' version '1.17.21'
 }
-// Fabric 26.1 - 26.3, built against 26.1.
+// Fabric 26.1 - 26.4, built against 26.1 (26.4 GUI calls in WhatChangedScreen26 via method handles).
 version = project.mod_version
 group = 'com.pokato'
-base { archivesName = 'whatchanged-fabric-26.1-26.3' }
+base { archivesName = 'whatchanged-fabric-26.1-26.4' }
 
 sourceSets.main.java { srcDir '../../shared/common/src/main/java'; srcDir '../../shared/shims/c1215/src/main/java'; srcDir '../../shared/client26/src/main/java'; srcDir '../../shared/fabric-common/src/main/java' }
 sourceSets.main.resources { srcDir '../../shared/common/src/main/resources' }

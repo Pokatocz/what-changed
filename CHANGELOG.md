@@ -1,5 +1,10 @@
 # What Changed? – changelog
 
+## 1.3.2
+- Fixed: some mods put a small fix between two versions by adding a digit (`1.2.2`, `1.2.21`, `1.2.3`). Updating such a
+  mod from `1.2.21` to `1.2.3` was listed as **downgraded**; it now counts as an update.
+- Real steps back such as `1.0.10` → `1.0.9` are still listed as downgraded.
+
 ## 1.3.1
 - Fixed: a mod updated to a version with a suffix such as `1.2.3-hotfix`, `-fix`, `-patch1` or `-r2` was listed as
   **downgraded**. Fix suffixes now count as newer than the plain version.

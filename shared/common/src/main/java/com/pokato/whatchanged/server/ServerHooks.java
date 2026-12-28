@@ -42,12 +42,41 @@ public final class ServerHooks {
         WorldTracker.onPlayerJoin(server, player);
     }
 
+    /**
+     * Who may run export/reset. A loader can swap it: Fabric 26.x uses the vanilla permission check. On 26.4 every loader gets
+     * it by default (see defaultAdminCheck).
+     */
+    public static java.util.function.Predicate<CommandSourceStack> adminCheck = defaultAdminCheck();
+
+    /**
+     * From 26.4 on, command nodes accept only vanilla permission predicates (a lambda fails when the world loads), so there
+     * the check is Commands.hasPermission(new PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)), built by
+     * reflection because this class is compiled against older game versions. Older versions keep isAdmin.
+     */
+    @SuppressWarnings("unchecked")
+    private static java.util.function.Predicate<CommandSourceStack> defaultAdminCheck() {
+        try {
+            Class.forName("net.minecraft.commands.CommandPermissionLevels");          // 26.4+
+            Class<?> check = Class.forName("net.minecraft.server.permissions.PermissionCheck");
+            Class<?> require = Class.forName("net.minecraft.server.permissions.PermissionCheck$Require");
+            Class<?> perms = Class.forName("net.minecraft.server.permissions.Permissions");
+            Object gamemaster = perms.getField("COMMANDS_GAMEMASTER").get(null);
+            Object req = null;
+            for (java.lang.reflect.Constructor<?> c : require.getConstructors())
+                if (c.getParameterCount() == 1 && c.getParameterTypes()[0].isInstance(gamemaster)) req = c.newInstance(gamemaster);
+            if (req == null) throw new NoSuchMethodException("PermissionCheck.Require(Permission)");
+            return (java.util.function.Predicate<CommandSourceStack>) Commands.class.getMethod("hasPermission", check).invoke(null, req);
+        } catch (ReflectiveOperationException | LinkageError e) {
+            return ServerHooks::isAdmin;
+        }
+    }
+
     public static void registerCommands(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("whatchanged")
                 .executes(ctx -> summary(ctx.getSource()))
-                .then(Commands.literal("export").requires(ServerHooks::isAdmin)
+                .then(Commands.literal("export").requires(adminCheck)
                         .executes(ctx -> export(ctx.getSource())))
-                .then(Commands.literal("reset").requires(ServerHooks::isAdmin)
+                .then(Commands.literal("reset").requires(adminCheck)
                         .executes(ctx -> reset(ctx.getSource()))));
     }
 

@@ -19,6 +19,9 @@ public class WhatChangedFabric implements ModInitializer {
             if (success) ServerHooks.onDataPackReload(server);
         });
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> ServerHooks.onPlayerJoin(server, handler.getPlayer()));
+        // vanilla gamemaster permission (op level 2): 26.4 rejects custom requires() predicates
+        ServerHooks.adminCheck = net.minecraft.commands.Commands.hasPermission(
+                new net.minecraft.server.permissions.PermissionCheck.Require(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER));
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, env) -> ServerHooks.registerCommands(dispatcher));
     }
 }

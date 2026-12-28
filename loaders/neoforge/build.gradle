@@ -6,7 +6,7 @@ plugins {
 // (client26) is compiled separately against 26.1 at Java 21 bytecode by ../../tools/build-client26.sh and packed in.
 version = project.mod_version
 group = 'com.pokato'
-base { archivesName = 'whatchanged-neoforge-1.21.8-26.3' }
+base { archivesName = 'whatchanged-neoforge-1.21.8-26.4' }
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
 sourceSets.main.java { srcDir '../../shared/common/src/main/java'; srcDir '../../shared/shims/c1215/src/main/java'; srcDir '../../shared/client121/src/main/java' }

@@ -143,10 +143,32 @@ public final class VersionCompare {
                 }
             }
 
-            return compare(a[0], b[0]) > 0 && compare(oldVersion, newVersion) > 0;
+            return compare(a[0], b[0]) > 0 && compare(oldVersion, newVersion) > 0
+                    && !(isExtraDigitStep(a[0], b[0]) && !isMinecraft(a[0], minecraft));
         } else {
             return false;
         }
+    }
+
+    /**
+     * Some mods put a small fix between two versions by adding a digit: 1.2.2, 1.2.21, 1.2.3. Read as numbers,
+     * 1.2.21 to 1.2.3 goes back, but it is the next release. True when only the last number differs and the new one is
+     * exactly one more than the old one without its extra digit (21 to 3, 51 to 6). A real step back like 1.0.10 to 1.0.9
+     * or 1.0.21 to 1.0.20 never matches. Only for mods: Minecraft and the loaders always count number by number.
+     */
+    private static boolean isExtraDigitStep(String oldVersion, String newVersion) {
+        List<Object> a = tokens(splitPre(normalize(oldVersion))[0]), b = tokens(splitPre(normalize(newVersion))[0]);
+        int last = a.size() - 1;
+        if (last < 1 || b.size() != a.size() || !a.subList(0, last).equals(b.subList(0, last))) return false;
+        if (!(a.get(last - 1) instanceof Long) || !(a.get(last) instanceof Long) || !(b.get(last) instanceof Long)) return false;
+        long x = (Long) a.get(last), y = (Long) b.get(last);
+        return x > 10 && x < 90 && x % 10 != 0 && y == x / 10 + 1;
+    }
+
+    /** Mods that use the Minecraft version as their own ("1.21.11") count like Minecraft. */
+    private static boolean isMinecraft(String version, String... minecraft) {
+        if (minecraft != null) for (String m : minecraft) if (m != null && normalize(m).equals(normalize(version))) return true;
+        return false;
     }
 
     // [recovered 1.3.0: decompiled from the release jar, original comments lost]

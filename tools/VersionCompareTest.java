@@ -115,6 +115,31 @@ public class VersionCompareTest {
         mod("1.21.1-2.1.0-hotfix", "1.21.1-2.1.0", true, "1.21.1", "1.21.1");
         mod("2.1.0", "2.1.0-beta.1", true, "1.21.1", "1.21.1");
 
+        // --- 1.3.2: an extra digit as a small fix between two versions ---------------------------
+        mod("1.2.21", "1.2.3", false, "1.21.1", "1.21.1");      // the CurseForge comment (Lucid Advancements)
+        mod("1.1.51", "1.1.6", false, "1.21.1", "1.21.1");
+        mod("1.9.62", "1.9.7", false, "1.21.1", "1.21.1");
+        mod("5.0.21", "5.0.3", false, "1.20.1", "1.20.1");
+        mod("1.21", "1.3", false, "1.20.1", "1.20.1");
+        mod("1.2.21-1.21.1", "1.2.3-1.21.1", false, "1.21.1", "1.21.1");
+        mod("1.21.1-1.2.21", "1.21.1-1.2.3", false, "1.21.1", "1.21.1");
+        mod("1.2.21+neoforge", "1.2.3+neoforge", false, "1.21.1", "1.21.1");
+        mod("1.2.2", "1.2.21", false, "1.21.1", "1.21.1");
+        // real steps back stay downgrades
+        mod("1.2.21", "1.2.2", true, "1.21.1", "1.21.1");
+        mod("1.2.21", "1.2.20", true, "1.21.1", "1.21.1");
+        mod("1.2.21", "1.2.4", true, "1.21.1", "1.21.1");
+        mod("1.0.10", "1.0.9", true, "1.21.1", "1.21.1");
+        mod("1.0.10", "1.0.2", true, "1.21.1", "1.21.1");
+        mod("1.0.20", "1.0.3", true, "1.21.1", "1.21.1");
+        mod("1.2.21", "1.1.3", true, "1.21.1", "1.21.1");
+        mod("21", "3", true, "1.21.1", "1.21.1");
+        mod("1.2.121", "1.2.13", true, "1.21.1", "1.21.1");
+        mod("2.0-build.18", "2.0-build.2", true, "1.21.1", "1.21.1");
+        mod("1.21.11", "1.21.2", true, "1.21.11", "1.21.2");    // a mod that uses the Minecraft version
+        down("1.21.11", "1.21.2", true);                        // Minecraft and loaders: always by number
+        down("21.1.21", "21.1.3", true);
+
         System.out.println(runs + " cases, " + fails + " failed");
         System.exit(fails == 0 ? 0 : 1);
     }
